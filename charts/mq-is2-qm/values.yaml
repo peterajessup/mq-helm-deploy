@@ -9,13 +9,13 @@ name: mq2
 
 license:
   accept: true
-  license: L-YBXJ-ADJNSM
+  license: L-VEMB-RABZSN
   # Leave empty to let the operator choose the default metric for the license.
   metric: VirtualProcessorCore
   use: NonProduction
 
 # MQ container image version (must be supported by the installed MQ Operator).
-version: 9.3.3.0-r1
+version: 9.4.2.0-r1
 
 queueManager:
   # Name of the queue manager inside MQ. Clients (CCDT) use this name.
@@ -25,7 +25,7 @@ queueManager:
     type: SingleInstance
     updateStrategy: RollingUpdate
   storage:
-    class: ibmc-block-gold
+    class: ocs-storagecluster-cephfs 
     size: 10Gi
   resources:
     limits:
@@ -36,7 +36,7 @@ queueManager:
       memory: 2Gi
 
 web:
-  enabled: false
+  enabled: true
 
 # Secret that must already exist in the release namespace. It holds the
 # credentials for pulling MQ images from cp.icr.io.
@@ -50,6 +50,7 @@ tls:
   createSecrets: true
   keySecretName: mq2key
   trustSecretName: tls-trust
+  cipher: ANY_TLS12_OR_HIGHER
   # Label of the key in the queue manager keystore. It is also used as
   # CERTLABL in the TLS2 channel definition (files/mqsc/ivt.mqsc).
   keyLabel: qmlabel
