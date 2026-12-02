@@ -1,0 +1,29 @@
+{{- if .Values.test.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: subscriber-service
+  labels:
+    {{- include "mq-is2-qm.labels" . | nindent 4 }}
+spec:
+  selector:
+    app: subscriber
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: subscriber
+  labels:
+    app: subscriber
+    {{- include "mq-is2-qm.labels" . | nindent 4 }}
+spec:
+  containers:
+    - name: subscriber
+      image: {{ .Values.test.image }}
+      ports:
+        - containerPort: 8080
+{{- end }}

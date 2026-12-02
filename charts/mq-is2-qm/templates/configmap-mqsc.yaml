@@ -1,0 +1,12 @@
+{{- include "mq-is2-qm.validate" . -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-mqsc
+  labels:
+    {{- include "mq-is2-qm.labels" . | nindent 4 }}
+data:
+  ivt.mqsc: |
+    {{- tpl (.Files.Get "files/mqsc/ivt.mqsc") . | trimSuffix "\n" | nindent 4 }}
+  mq.ini: |-
+    {{- .Files.Get "files/mqsc/mq.ini" | trimSuffix "\n" | nindent 4 }}

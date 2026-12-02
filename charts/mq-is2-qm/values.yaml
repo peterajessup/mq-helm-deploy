@@ -1,0 +1,67 @@
+# Defaults reproduce mqDeploy.yaml, mq2Route.yaml and mqsc/mqsc.yaml from the
+# original repository. The namespace comes from the Helm release
+# (helm install ... -n mq), not from these values.
+
+# Name of the QueueManager custom resource. It also prefixes the ConfigMap
+# ("<name>-mqsc"), the Route ("<name>route") and the operator-created Service
+# ("<name>-ibm-mq").
+name: mq2
+
+license:
+  accept: true
+  license: L-YBXJ-ADJNSM
+  # Leave empty to let the operator choose the default metric for the license.
+  metric: VirtualProcessorCore
+  use: NonProduction
+
+# MQ container image version (must be supported by the installed MQ Operator).
+version: 9.3.3.0-r1
+
+queueManager:
+  # Name of the queue manager inside MQ. Clients (CCDT) use this name.
+  name: QM1
+  imagePullPolicy: Always
+  availability:
+    type: SingleInstance
+    updateStrategy: RollingUpdate
+  storage:
+    class: ibmc-block-gold
+    size: 10Gi
+  resources:
+    limits:
+      cpu: "0.5"
+      memory: 2Gi
+    requests:
+      cpu: "0.5"
+      memory: 2Gi
+
+web:
+  enabled: false
+
+# Secret that must already exist in the release namespace. It holds the
+# credentials for pulling MQ images from cp.icr.io.
+imagePullSecrets:
+  - name: ibm-entitlement-key
+
+# TLS for the queue manager keystore and trust store.
+tls:
+  # true:  the chart creates both secrets from charts/mq-is2-qm/files/tls
+  # false: both secrets must already exist (names below)
+  createSecrets: true
+  keySecretName: mq2key
+  trustSecretName: tls-trust
+  # Label of the key in the queue manager keystore. It is also used as
+  # CERTLABL in the TLS2 channel definition (files/mqsc/ivt.mqsc).
+  keyLabel: qmlabel
+  trustLabel: trust1
+
+# Route that exposes the TLS channel outside the cluster (SNI passthrough).
+route:
+  enabled: true
+  host: tls2.chl.mq.ibm.com
+  targetPort: 1414
+
+# Optional test subscriber used by the original repo's scripts/deploy-test.sh.
+test:
+  enabled: false
+  image: quay.io/marwan_attar_ibm/message-server:qbe-v2

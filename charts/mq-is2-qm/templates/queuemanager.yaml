@@ -1,0 +1,59 @@
+apiVersion: mq.ibm.com/v1beta1
+kind: QueueManager
+metadata:
+  name: {{ .Values.name }}
+  labels:
+    testTarget: {{ .Values.name }}
+    {{- include "mq-is2-qm.labels" . | nindent 4 }}
+spec:
+  license:
+    accept: {{ .Values.license.accept }}
+    license: {{ .Values.license.license }}
+    {{- with .Values.license.metric }}
+    metric: {{ . }}
+    {{- end }}
+    use: {{ .Values.license.use }}
+  queueManager:
+    name: {{ .Values.queueManager.name }}
+    imagePullPolicy: {{ .Values.queueManager.imagePullPolicy }}
+    storage:
+      defaultClass: {{ .Values.queueManager.storage.class }}
+      queueManager:
+        type: persistent-claim
+        size: {{ .Values.queueManager.storage.size }}
+    resources:
+      {{- toYaml .Values.queueManager.resources | nindent 6 }}
+    availability:
+      type: {{ .Values.queueManager.availability.type }}
+      updateStrategy: {{ .Values.queueManager.availability.updateStrategy }}
+    mqsc:
+      - configMap:
+          name: {{ .Values.name }}-mqsc
+          items:
+            - ivt.mqsc
+    ini:
+      - configMap:
+          name: {{ .Values.name }}-mqsc
+          items:
+            - mq.ini
+  version: {{ .Values.version }}
+  web:
+    enabled: {{ .Values.web.enabled }}
+  pki:
+    keys:
+      - name: {{ .Values.tls.keyLabel }}
+        secret:
+          secretName: {{ .Values.tls.keySecretName }}
+          items:
+            - tls.key
+            - tls.crt
+    trust:
+      - name: {{ .Values.tls.trustLabel }}
+        secret:
+          secretName: {{ .Values.tls.trustSecretName }}
+          items:
+            - tls.crt
+  {{- with .Values.imagePullSecrets }}
+  imagePullSecrets:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}

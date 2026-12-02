@@ -1,0 +1,30 @@
+{
+  "channel":
+  [
+    {
+      "general":
+      {
+        "description": "TLS CHANNEL for wp1"
+      },
+      "name": "WPTLS1",
+      "clientConnection":
+      {
+        "connection":
+        [
+          {
+            "host": "wp1-ibm-mq-qm-wbc1.cluster410-3-643d6b687ab93581d24420becac24aae-0000.au-syd.containers.appdomain.cloud",
+            "port": 443 
+          }
+        ],
+        "queueManager": "QM1"
+      },
+      "transmissionSecurity":
+      {
+        "cipherSpecification": "TLS_RSA_WITH_AES_128_CBC_SHA256",
+        "certificateLabel": "label1",
+        "certificatePeerName": ""
+      },
+      "type": "clientConnection"
+    }
+  ]
+}

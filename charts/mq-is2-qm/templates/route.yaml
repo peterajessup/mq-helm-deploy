@@ -1,0 +1,17 @@
+{{- if .Values.route.enabled }}
+kind: Route
+apiVersion: route.openshift.io/v1
+metadata:
+  name: {{ .Values.name }}route
+  labels:
+    {{- include "mq-is2-qm.labels" . | nindent 4 }}
+spec:
+  host: {{ .Values.route.host }}
+  to:
+    kind: Service
+    name: {{ .Values.name }}-ibm-mq
+  port:
+    targetPort: {{ .Values.route.targetPort }}
+  tls:
+    termination: passthrough
+{{- end }}

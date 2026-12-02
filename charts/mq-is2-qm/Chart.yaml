@@ -1,0 +1,8 @@
+apiVersion: v2
+name: mq-is2-qm
+description: >-
+  IBM MQ queue manager on OpenShift with Cloud Pak for Integration, deployed
+  through the IBM MQ Operator. Helm version of github.com/peterajessup/mq-is2-qm.
+type: application
+version: 0.1.0
+appVersion: "9.3.3.0"
