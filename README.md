@@ -16,11 +16,6 @@ original repository's scripts with `helm install`.
 | `Secret` (trusted certificate) | `tls-trust` | `oc create secret generic tls-trust ...` |
 | test `Pod` and `Service` (optional) | `subscriber`, `subscriber-service` | `test/*.yaml` |
 
-The rendered `QueueManager`, `Route`, `ConfigMap`, `Service` and `Pod` were
-compared with the original YAML files and are identical apart from the labels
-that Helm adds. The namespace now comes from the Helm release (`-n mq`)
-instead of being fixed in each file.
-
 ## Prerequisites
 
 - OpenShift 4.1x with Cloud Pak for Integration and the IBM MQ Operator installed.
@@ -69,10 +64,10 @@ and each one is documented there. The ones you are most likely to change:
 
 | Value | Default | Purpose |
 |---|---|---|
-| `version` | `9.3.3.0-r1` | MQ image version. It must be supported by the installed operator. |
-| `license.license`, `license.use` | `L-YBXJ-ADJNSM`, `NonProduction` | License ID and usage. The ID must be valid for the chosen `version`. |
+| `version` | `10.0.0.0-r1` | MQ image version. It must be supported by the installed operator. |
+| `license.license`, `license.use` | `xxxxxxxx-xxxx`, `NonProduction` | License ID and usage. The ID must be valid for the chosen `version`. |
 | `queueManager.name` | `QM1` | Queue manager name, used by clients. |
-| `queueManager.storage.class`, `.size` | `ibmc-block-gold`, `10Gi` | Persistent storage. |
+| `queueManager.storage.class`, `.size` | `<your-block-strorge-class-here`, `10Gi` | Persistent storage. |
 | `queueManager.availability.type` | `SingleInstance` | `NativeHA` is also supported by the operator. |
 | `route.host` | `tls2.chl.mq.ibm.com` | Hostname clients use to reach the TLS channel. |
 | `tls.createSecrets` | `true` | `false` if you create the two secrets yourself. |
@@ -103,21 +98,3 @@ are public in that repository, so use them for demos only. For real use, either:
 `key.sth`) from the original repository, unchanged. The CCDT's host name is
 specific to the original cluster, so change it to the Route host for your cluster.
 
-## Differences from the original repository
-
-- `scripts/deploy.sh` used to delete and recreate everything, which lost the
-  queue manager each time. `helm upgrade --install` updates it in place instead.
-- Secrets are created by the chart from files, not by `oc create secret`.
-- The CERTLABL in the `TLS2` channel is generated from `tls.keyLabel`, so it always
-  matches the key label in the queue manager's keystore.
-- The chart fails with a clear message if `license.accept` is not `true`.
-- `scripts/get-mq-pod.sh` is not carried over. It polled for the pod name, and
-  `--wait` on the Helm release does that job.
-
-## Not verified
-
-- No deployment was made. The chart passes `helm lint` and renders correctly, but
-  it has not been installed on a cluster, so the operator has not checked it.
-- `9.3.3.0-r1` and `L-YBXJ-ADJNSM` are the original repository's values. An
-  operator that is a later release may no longer accept them. If it rejects
-  the combination, set a version and license it lists as valid.
